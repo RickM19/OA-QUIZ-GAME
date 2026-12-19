@@ -1,1 +1,73 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
+
 @import "tailwindcss";
+
+@theme {
+  /* Typography */
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-reference: "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  /* Mission Identity */
+  --color-deep-purple: #211737;
+  --color-primary-violet: #5731cc;
+  --color-highlight-lilac: #a786ff;
+  --color-mission-yellow: #ffe36b;
+  --color-soft-yellow: #fff3c4;
+  --color-frame-purple: #3b2b54;
+
+  /* Surfaces & Readability */
+  --color-white: #ffffff;
+  --color-quiz-background: #f7f4fb;
+  --color-lavender: #f1ebff;
+  --color-light-border: #e7dff1;
+  --color-soft-surface: #faf8fd;
+  --color-secondary-text: #625973;
+
+  /* Border Radius */
+  --radius-panel: 1.375rem;
+  --radius-hero: 1.625rem;
+
+  /* Shadows */
+  --shadow-panel: 0 3px 0 #ece5f1;
+  --shadow-hero: 0 5px 0 #ddd1ee;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-reference);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    min-height: 100vh;
+    background-color: var(--color-quiz-background);
+    color: var(--color-deep-purple);
+  }
+
+  :where(
+    a,
+    button,
+    input,
+    select,
+    textarea,
+    summary,
+    [role="button"],
+    [role="tab"]
+  ):focus-visible {
+    outline: 2px solid var(--color-primary-violet);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
