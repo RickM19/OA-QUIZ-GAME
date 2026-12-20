@@ -21,6 +21,12 @@ export function positionKey(position: Position): string {
   return `${position.x}-${position.y}`;
 }
 
+export function edgeKey(a: Position, b: Position): string {
+  const first = positionKey(a);
+  const second = positionKey(b);
+  return first < second ? `${first}_${second}` : `${second}_${first}`;
+}
+
 export function isMinigame2Obstacle(position: Position): boolean {
   return OBSTACLES.some((obstacle) => isSamePosition(obstacle, position));
 }

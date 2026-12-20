@@ -106,7 +106,8 @@ function Minigame2({ onComplete }: Minigame2Props) {
       {/* Tabuleiro estilo Dispatch */}
       <HackBoard
         robot={game.robot}
-        visitedKeys={game.visitedKeys}
+        activeTrailNodeKeys={game.activeTrailNodeKeys}
+        activeTrailEdgeKeys={game.activeTrailEdgeKeys}
         repairedNodes={game.repairedNodes}
         firewallUnlocked={game.firewallUnlocked}
         disabled={game.activeNode !== null || game.isCompleted}

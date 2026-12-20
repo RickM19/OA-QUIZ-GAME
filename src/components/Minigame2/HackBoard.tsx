@@ -14,6 +14,7 @@ import type {
 import { isSamePosition } from "../../utils/minigame1";
 import {
   buildCircuitEdges,
+  edgeKey,
   getAccessPointAt,
   getDirectionBetween,
   isFirewallPosition,
@@ -25,7 +26,8 @@ import LabRobot from "../Minigame1/LabRobot";
 
 interface HackBoardProps {
   robot: RobotState;
-  visitedKeys: string[];
+  activeTrailNodeKeys: string[];
+  activeTrailEdgeKeys: string[];
   repairedNodes: AccessPointId[];
   firewallUnlocked: boolean;
   disabled: boolean;
@@ -34,7 +36,8 @@ interface HackBoardProps {
 
 function HackBoard({
   robot,
-  visitedKeys,
+  activeTrailNodeKeys,
+  activeTrailEdgeKeys,
   repairedNodes,
   firewallUnlocked,
   disabled,
@@ -100,10 +103,8 @@ function HackBoard({
             {circuitEdges
               .filter((edge) => !edge.isFirewallEdge)
               .map((edge) => {
-                const fromKey = positionKey(edge.from);
-                const toKey = positionKey(edge.to);
-                const isEnergized =
-                  visitedKeys.includes(fromKey) && visitedKeys.includes(toKey);
+                const key = edgeKey(edge.from, edge.to);
+                const isTrailActive = activeTrailEdgeKeys.includes(key);
 
                 const x1 = edge.from.x * 100 + 50;
                 const y1 = edge.from.y * 100 + 50;
@@ -111,28 +112,44 @@ function HackBoard({
                 const y2 = edge.to.y * 100 + 50;
 
                 return (
-                  <g key={`${fromKey}_${toKey}`}>
-                    {isEnergized && (
-                      <line
-                        x1={x1}
-                        y1={y1}
-                        x2={x2}
-                        y2={y2}
-                        stroke="rgba(167, 134, 255, 0.35)"
-                        strokeWidth={14}
-                        strokeLinecap="round"
-                      />
-                    )}
-
+                  <g key={key}>
                     <line
                       x1={x1}
                       y1={y1}
                       x2={x2}
                       y2={y2}
-                      stroke={isEnergized ? "#a786ff" : "#4b396e"}
-                      strokeWidth={isEnergized ? 5 : 4}
+                      stroke="#4b396e"
+                      strokeWidth={4}
                       strokeLinecap="round"
                     />
+
+                    <g
+                      className={`transition-opacity ease-out ${
+                        isTrailActive
+                          ? "opacity-100 duration-150"
+                          : "opacity-0 duration-[1200ms]"
+                      }`}
+                    >
+                      <line
+                        x1={x1}
+                        y1={y1}
+                        x2={x2}
+                        y2={y2}
+                        stroke="rgba(167, 134, 255, 0.38)"
+                        strokeWidth={14}
+                        strokeLinecap="round"
+                      />
+
+                      <line
+                        x1={x1}
+                        y1={y1}
+                        x2={x2}
+                        y2={y2}
+                        stroke="#a786ff"
+                        strokeWidth={5}
+                        strokeLinecap="round"
+                      />
+                    </g>
                   </g>
                 );
               })}
@@ -175,7 +192,7 @@ function HackBoard({
               const isNodeRepaired =
                 accessPoint !== undefined &&
                 repairedNodes.includes(accessPoint.id);
-              const isVisited = visitedKeys.includes(key);
+              const isTrailActive = activeTrailNodeKeys.includes(key);
               const isAdjacent =
                 !disabled &&
                 !isObstacle &&
@@ -365,11 +382,15 @@ function HackBoard({
                     }`}
                   >
                     <span
-                      className={`flex items-center justify-center rounded-full border-2 transition-all ${
+                      className={`relative flex items-center justify-center rounded-full border-2 transition-all ease-out ${
+                        isTrailActive ? "duration-150" : "duration-[1200ms]"
+                      } ${
                         isStart
-                          ? "border-highlight-lilac size-7 bg-[#2e1e52] shadow-[0_0_12px_rgba(167,134,255,0.45)] sm:size-8"
-                          : isVisited
-                            ? "border-highlight-lilac bg-primary-violet/45 size-5 shadow-[0_0_12px_rgba(167,134,255,0.55)] sm:size-6"
+                          ? isTrailActive
+                            ? "border-highlight-lilac bg-primary-violet/45 size-7 shadow-[0_0_16px_rgba(167,134,255,0.65)] sm:size-8"
+                            : "border-highlight-lilac/70 size-7 bg-[#2e1e52] sm:size-8"
+                          : isTrailActive
+                            ? "border-highlight-lilac bg-primary-violet/45 size-5 shadow-[0_0_14px_rgba(167,134,255,0.65)] sm:size-6"
                             : "border-highlight-lilac/45 size-5 bg-[#24183d] sm:size-6"
                       } ${
                         isAdjacent
@@ -378,8 +399,10 @@ function HackBoard({
                       }`}
                     >
                       <span
-                        className={`size-2 rounded-full ${
-                          isVisited || isStart
+                        className={`size-2 rounded-full transition-colors ease-out ${
+                          isTrailActive ? "duration-150" : "duration-[1200ms]"
+                        } ${
+                          isTrailActive || isStart
                             ? "bg-highlight-lilac"
                             : "bg-highlight-lilac/40"
                         }`}

@@ -1,10 +1,9 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ACCESS_POINTS,
   FIREWALL_UNLOCKED_MESSAGE,
   INITIAL_MESSAGE,
   INITIAL_ROBOT,
-  START_POSITION,
   VICTORY_MESSAGE,
 } from "../data/minigame2Data";
 import type {
@@ -18,6 +17,7 @@ import type {
 } from "../types/minigame2";
 import {
   attemptMove,
+  edgeKey,
   getAccessPointAt,
   getDirectionBetween,
   isFirewallUnlocked,
@@ -25,11 +25,12 @@ import {
   validateAccessPointCode,
 } from "../utils/minigame2";
 
+const TRAIL_HOLD_MS = 1200;
+
 function useMinigame2() {
   const [robot, setRobot] = useState<RobotState>(INITIAL_ROBOT);
-  const [visitedKeys, setVisitedKeys] = useState<string[]>([
-    positionKey(START_POSITION),
-  ]);
+  const [activeTrailNodeKeys, setActiveTrailNodeKeys] = useState<string[]>([]);
+  const [activeTrailEdgeKeys, setActiveTrailEdgeKeys] = useState<string[]>([]);
   const [repairedNodes, setRepairedNodes] = useState<AccessPointId[]>([]);
   const [activeNodeId, setActiveNodeId] = useState<AccessPointId | null>(null);
   const [codeInput, setCodeInput] = useState("");
@@ -40,6 +41,61 @@ function useMinigame2() {
   const [labMessage, setLabMessage] =
     useState<MinigameMessage>(INITIAL_MESSAGE);
   const [isCompleted, setIsCompleted] = useState(false);
+
+  const nodeTimersRef = useRef<Map<string, number>>(new Map());
+  const edgeTimersRef = useRef<Map<string, number>>(new Map());
+
+  useEffect(() => {
+    const nodeTimers = nodeTimersRef.current;
+    const edgeTimers = edgeTimersRef.current;
+
+    return () => {
+      nodeTimers.forEach((timerId) => window.clearTimeout(timerId));
+      nodeTimers.clear();
+      edgeTimers.forEach((timerId) => window.clearTimeout(timerId));
+      edgeTimers.clear();
+    };
+  }, []);
+
+  const flashTrailNode = useCallback((key: string) => {
+    const existingTimer = nodeTimersRef.current.get(key);
+    if (existingTimer !== undefined) {
+      window.clearTimeout(existingTimer);
+    }
+
+    setActiveTrailNodeKeys((previous) =>
+      previous.includes(key) ? previous : [...previous, key],
+    );
+
+    const timerId = window.setTimeout(() => {
+      nodeTimersRef.current.delete(key);
+      setActiveTrailNodeKeys((previous) =>
+        previous.filter((item) => item !== key),
+      );
+    }, TRAIL_HOLD_MS);
+
+    nodeTimersRef.current.set(key, timerId);
+  }, []);
+
+  const flashTrailEdge = useCallback((key: string) => {
+    const existingTimer = edgeTimersRef.current.get(key);
+    if (existingTimer !== undefined) {
+      window.clearTimeout(existingTimer);
+    }
+
+    setActiveTrailEdgeKeys((previous) =>
+      previous.includes(key) ? previous : [...previous, key],
+    );
+
+    const timerId = window.setTimeout(() => {
+      edgeTimersRef.current.delete(key);
+      setActiveTrailEdgeKeys((previous) =>
+        previous.filter((item) => item !== key),
+      );
+    }, TRAIL_HOLD_MS);
+
+    edgeTimersRef.current.set(key, timerId);
+  }, []);
 
   const firewallUnlocked = isFirewallUnlocked(repairedNodes);
 
@@ -105,10 +161,9 @@ function useMinigame2() {
         return;
       }
 
-      const nextKey = positionKey(attempt.robot.position);
-      setVisitedKeys((previous) =>
-        previous.includes(nextKey) ? previous : [...previous, nextKey],
-      );
+      flashTrailNode(positionKey(robot.position));
+      flashTrailNode(positionKey(attempt.robot.position));
+      flashTrailEdge(edgeKey(robot.position, attempt.robot.position));
 
       if (attempt.outcome === "access_point" && attempt.accessPointId) {
         openNodeTerminal(attempt.accessPointId);
@@ -142,6 +197,8 @@ function useMinigame2() {
     [
       activeNodeId,
       firewallUnlocked,
+      flashTrailEdge,
+      flashTrailNode,
       isCompleted,
       openNodeTerminal,
       repairedNodes,
@@ -251,7 +308,8 @@ function useMinigame2() {
 
   return {
     robot,
-    visitedKeys,
+    activeTrailNodeKeys,
+    activeTrailEdgeKeys,
     repairedNodes,
     firewallUnlocked,
     activeNode,
