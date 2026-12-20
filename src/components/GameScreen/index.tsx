@@ -3,6 +3,7 @@ import Header from "../Header";
 import MissionBanner from "../UI/MissionBanner";
 import QuestionCard from "../QuestionCard";
 import Minigame1 from "../Minigame1/Minigame1";
+import Minigame2 from "../Minigame2/Minigame2";
 import LAB from "../../assets/LAB.svg";
 import type { QuestionAnswerResult, QuizQuestion } from "../../types/quiz";
 
@@ -43,6 +44,12 @@ function GameScreen({ questions, onFinish }: GameScreenProps) {
   function handleNextQuestion() {
     if (currentQuestion === FIRST_MINIGAME - 1) {
       setCurrentQuestion(FIRST_MINIGAME);
+      setStage("minigame");
+      return;
+    }
+
+    if (currentQuestion === SECOND_MINIGAME - 1) {
+      setCurrentQuestion(SECOND_MINIGAME);
       setStage("minigame");
       return;
     }
@@ -126,9 +133,7 @@ function GameScreen({ questions, onFinish }: GameScreenProps) {
             {stage === "minigame" && isFirstMinigame ? (
               <Minigame1 onComplete={handleMinigameComplete} />
             ) : stage === "minigame" && isSecondMinigame ? (
-              <div>
-                {/* Segundo minigame será implementado posteriormente. */}
-              </div>
+              <Minigame2 onComplete={handleMinigameComplete} />
             ) : question ? (
               <QuestionCard
                 key={question.id}
