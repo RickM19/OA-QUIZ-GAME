@@ -1,7 +1,11 @@
 import { useMemo } from "react";
-import { Check, Cpu, Lock, LockOpen, Terminal } from "lucide-react";
+import { Check, Cpu, Terminal } from "lucide-react";
 import { GRID_SIZE } from "../../data/minigame1Data";
-import { ACCESS_POINTS, START_POSITION } from "../../data/minigame2Data";
+import {
+  ACCESS_POINTS,
+  FIREWALL_POSITION,
+  START_POSITION,
+} from "../../data/minigame2Data";
 import type {
   AccessPointId,
   Position,
@@ -41,13 +45,20 @@ function HackBoard({
   const robotLeft = `${((robot.position.x + 0.5) / GRID_SIZE) * 100}%`;
   const robotTop = `${((robot.position.y + 0.5) / GRID_SIZE) * 100}%`;
 
-  const boardAriaLabel = `Circuito de hack cinco por cinco. LAB está na coluna ${
+  const boardAriaLabel = `Circuito de hack cinco por cinco com pontos conectados por linhas. LAB está na coluna ${
     robot.position.x + 1
   }, linha ${robot.position.y + 1}. ${repairedNodes.length} de ${
     ACCESS_POINTS.length
-  } pontos de acesso reparados. Firewall ${
-    firewallUnlocked ? "desativado" : "ativo"
+  } nós solucionados. Ponte de acesso ${
+    firewallUnlocked ? "abaixada e liberada" : "levantada"
   }.`;
+
+  // Coordenadas em SVG (viewBox 500x500) dos pilares da ponte na célula (3, 0)
+  const bridgeCenterY = FIREWALL_POSITION.y * 100 + 50;
+  const bridgeLeftApproachStart = (FIREWALL_POSITION.x - 1) * 100 + 50;
+  const bridgeLeftPierX = FIREWALL_POSITION.x * 100 + 6;
+  const bridgeRightPierX = (FIREWALL_POSITION.x + 1) * 100 - 6;
+  const bridgeRightApproachEnd = (FIREWALL_POSITION.x + 1) * 100 + 50;
 
   return (
     <div className="border-light-border rounded-xl border bg-white p-4">
@@ -61,10 +72,10 @@ function HackBoard({
             className={`font-reference rounded-md px-2 py-0.5 text-xs font-bold ${
               firewallUnlocked
                 ? "bg-success-surface text-success-accent"
-                : "bg-error-surface text-error-accent"
+                : "bg-soft-yellow text-deep-purple"
             }`}
           >
-            {firewallUnlocked ? "Firewall aberto" : "Firewall ativo"}
+            {firewallUnlocked ? "Ponte abaixada" : "Ponte levantada"}
           </span>
         </div>
 
@@ -77,56 +88,78 @@ function HackBoard({
       <div
         role="img"
         aria-label={boardAriaLabel}
-        className="bg-deep-purple relative mx-auto aspect-square w-full max-w-md rounded-xl p-2.5 shadow-inner sm:p-3.5"
+        className="relative mx-auto aspect-square w-full max-w-md overflow-hidden rounded-xl border border-white/10 bg-[#160f26] p-3 shadow-inner sm:p-4"
       >
         <div className="relative h-full w-full">
-          {/* Camada de trilhas do circuito (estilo Dispatch) */}
+          {/* Camada de linhas conectando os pontos (estilo Dispatch) */}
           <svg
             viewBox="0 0 500 500"
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 z-0 h-full w-full"
           >
-            {circuitEdges.map((edge) => {
-              const fromKey = positionKey(edge.from);
-              const toKey = positionKey(edge.to);
-              const isEnergized =
-                visitedKeys.includes(fromKey) && visitedKeys.includes(toKey);
+            {circuitEdges
+              .filter((edge) => !edge.isFirewallEdge)
+              .map((edge) => {
+                const fromKey = positionKey(edge.from);
+                const toKey = positionKey(edge.to);
+                const isEnergized =
+                  visitedKeys.includes(fromKey) && visitedKeys.includes(toKey);
 
-              let stroke = "#4b386b";
-              let strokeWidth = 6;
-              let dashArray: string | undefined;
+                const x1 = edge.from.x * 100 + 50;
+                const y1 = edge.from.y * 100 + 50;
+                const x2 = edge.to.x * 100 + 50;
+                const y2 = edge.to.y * 100 + 50;
 
-              if (edge.isFirewallEdge) {
-                if (firewallUnlocked) {
-                  stroke = "#2e8b57";
-                  strokeWidth = 8;
-                } else {
-                  stroke = "#c53030";
-                  strokeWidth = 6;
-                  dashArray = "10 8";
-                }
-              } else if (isEnergized) {
-                stroke = "#a786ff";
-                strokeWidth = 8;
-              }
+                return (
+                  <g key={`${fromKey}_${toKey}`}>
+                    {isEnergized && (
+                      <line
+                        x1={x1}
+                        y1={y1}
+                        x2={x2}
+                        y2={y2}
+                        stroke="rgba(167, 134, 255, 0.35)"
+                        strokeWidth={14}
+                        strokeLinecap="round"
+                      />
+                    )}
 
-              return (
-                <line
-                  key={`${fromKey}_${toKey}`}
-                  x1={edge.from.x * 100 + 50}
-                  y1={edge.from.y * 100 + 50}
-                  x2={edge.to.x * 100 + 50}
-                  y2={edge.to.y * 100 + 50}
-                  stroke={stroke}
-                  strokeWidth={strokeWidth}
-                  strokeLinecap="round"
-                  strokeDasharray={dashArray}
-                />
-              );
-            })}
+                    <line
+                      x1={x1}
+                      y1={y1}
+                      x2={x2}
+                      y2={y2}
+                      stroke={isEnergized ? "#a786ff" : "#4b396e"}
+                      strokeWidth={isEnergized ? 5 : 4}
+                      strokeLinecap="round"
+                    />
+                  </g>
+                );
+              })}
+
+            {/* Conexões dos pilares da ponte (entre coluna 2 -> ponte -> terminal final) */}
+            <line
+              x1={bridgeLeftApproachStart}
+              y1={bridgeCenterY}
+              x2={bridgeLeftPierX}
+              y2={bridgeCenterY}
+              stroke={firewallUnlocked ? "#34d399" : "#7862a3"}
+              strokeWidth={firewallUnlocked ? 5 : 4}
+              strokeLinecap="round"
+            />
+
+            <line
+              x1={bridgeRightPierX}
+              y1={bridgeCenterY}
+              x2={bridgeRightApproachEnd}
+              y2={bridgeCenterY}
+              stroke={firewallUnlocked ? "#34d399" : "#7862a3"}
+              strokeWidth={firewallUnlocked ? 5 : 4}
+              strokeLinecap="round"
+            />
           </svg>
 
-          {/* Grade 5x5 de nós */}
+          {/* Grade 5x5 de pontos/nós */}
           <div className="relative z-10 grid h-full w-full grid-cols-5 grid-rows-5">
             {Array.from({ length: GRID_SIZE * GRID_SIZE }, (_, index) => {
               const position: Position = {
@@ -136,115 +169,227 @@ function HackBoard({
               const key = positionKey(position);
               const isObstacle = isMinigame2Obstacle(position);
               const isStart = isSamePosition(position, START_POSITION);
-              const isFirewall = isFirewallPosition(position);
+              const isBridge = isFirewallPosition(position);
               const isGoal = isGoalPosition(position);
               const accessPoint = getAccessPointAt(position);
               const isNodeRepaired =
                 accessPoint !== undefined &&
                 repairedNodes.includes(accessPoint.id);
               const isVisited = visitedKeys.includes(key);
-              const isRobotHere = isSamePosition(position, robot.position);
               const isAdjacent =
                 !disabled &&
                 !isObstacle &&
                 getDirectionBetween(robot.position, position) !== null;
 
+              // Espaços sem circuito: apenas um ponto de fundo bem discreto
               if (isObstacle) {
                 return (
-                  <div key={key} className="p-1 sm:p-1.5">
-                    <div
-                      aria-hidden="true"
-                      className="flex h-full w-full items-center justify-center rounded-lg border border-white/5 bg-[#160f26]/85"
-                    >
-                      <span className="size-1.5 rounded-full bg-white/10" />
-                    </div>
+                  <div
+                    key={key}
+                    aria-hidden="true"
+                    className="flex items-center justify-center"
+                  >
+                    <span className="size-1 rounded-full bg-white/10" />
                   </div>
                 );
               }
 
-              let cellStyle =
-                "border-white/20 bg-frame-purple text-white/80 hover:border-highlight-lilac";
+              // Célula da Ponte Levantada -> Abaixada
+              if (isBridge) {
+                return (
+                  <div
+                    key={key}
+                    className="relative flex items-center justify-center"
+                  >
+                    <button
+                      type="button"
+                      tabIndex={-1}
+                      disabled={!isAdjacent}
+                      onClick={() => onCellClick(position)}
+                      aria-label={
+                        firewallUnlocked
+                          ? "Ponte abaixada, passagem liberada"
+                          : "Ponte levantada, passagem bloqueada"
+                      }
+                      className={`group relative flex h-full w-full items-center justify-center ${
+                        isAdjacent ? "cursor-pointer" : "cursor-default"
+                      }`}
+                    >
+                      {/* Pilares laterais da ponte */}
+                      <span
+                        aria-hidden="true"
+                        className={`absolute top-1/2 left-0.5 h-5 w-1.5 -translate-y-1/2 rounded-full transition-colors duration-300 ${
+                          firewallUnlocked ? "bg-emerald-400" : "bg-amber-300"
+                        }`}
+                      />
 
-              if (accessPoint) {
-                cellStyle = isNodeRepaired
-                  ? "border-2 border-success-border bg-success-accent/25 text-emerald-300"
-                  : "border-2 border-mission-yellow bg-[#312154] text-mission-yellow shadow-[0_0_14px_rgba(255,227,107,0.28)]";
-              } else if (isFirewall) {
-                cellStyle = firewallUnlocked
-                  ? "border-2 border-success-border bg-success-accent/25 text-emerald-300"
-                  : "border-2 border-error-border bg-error-accent/30 text-red-300";
-              } else if (isGoal) {
-                cellStyle = firewallUnlocked
-                  ? "border-2 border-mission-yellow bg-mission-yellow/20 text-mission-yellow shadow-[0_0_16px_rgba(255,227,107,0.38)]"
-                  : "border border-mission-yellow/35 bg-frame-purple/90 text-mission-yellow/50";
-              } else if (isVisited) {
-                cellStyle =
-                  "border-highlight-lilac/70 bg-[#3a285c] text-highlight-lilac";
+                      <span
+                        aria-hidden="true"
+                        className={`absolute top-1/2 right-0.5 h-5 w-1.5 -translate-y-1/2 rounded-full transition-colors duration-300 ${
+                          firewallUnlocked ? "bg-emerald-400" : "bg-amber-300"
+                        }`}
+                      />
+
+                      {/* Vão pontilhado visível apenas enquanto a ponte está levantada */}
+                      {!firewallUnlocked && (
+                        <span
+                          aria-hidden="true"
+                          className="w-[68%] border-t-2 border-dashed border-amber-300/35"
+                        />
+                      )}
+
+                      {/* Folha esquerda da ponte (pivota para cima quando levantada e baixa para 0deg) */}
+                      <span
+                        aria-hidden="true"
+                        className={`absolute top-1/2 left-1.5 h-1.5 w-[44%] origin-left -translate-y-1/2 rounded-full transition-all duration-500 ease-out ${
+                          firewallUnlocked
+                            ? "rotate-0 bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.75)]"
+                            : "-rotate-45 bg-amber-400 shadow-[0_0_10px_rgba(251,191,36,0.5)]"
+                        }`}
+                      />
+
+                      {/* Folha direita da ponte (pivota para cima quando levantada e baixa para 0deg) */}
+                      <span
+                        aria-hidden="true"
+                        className={`absolute top-1/2 right-1.5 h-1.5 w-[44%] origin-right -translate-y-1/2 rounded-full transition-all duration-500 ease-out ${
+                          firewallUnlocked
+                            ? "rotate-0 bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.75)]"
+                            : "rotate-45 bg-amber-400 shadow-[0_0_10px_rgba(251,191,36,0.5)]"
+                        }`}
+                      />
+
+                      {/* Ponto central da ponte quando abaixada */}
+                      <span
+                        aria-hidden="true"
+                        className={`relative z-10 size-3.5 rounded-full border-2 transition-all duration-500 ${
+                          firewallUnlocked
+                            ? "scale-100 border-emerald-300 bg-emerald-500 shadow-[0_0_10px_rgba(52,211,153,0.8)]"
+                            : "scale-0 border-transparent bg-transparent"
+                        }`}
+                      />
+                    </button>
+                  </div>
+                );
               }
 
+              // Nó de Ponto de Acesso (Vermelho = pendente -> Verde = solucionado)
+              if (accessPoint) {
+                return (
+                  <div
+                    key={key}
+                    className="relative flex items-center justify-center"
+                  >
+                    <button
+                      type="button"
+                      tabIndex={-1}
+                      disabled={!isAdjacent}
+                      onClick={() => onCellClick(position)}
+                      aria-label={`${accessPoint.shortLabel}: ${
+                        accessPoint.name
+                      }, ${isNodeRepaired ? "solucionado" : "pendente"}`}
+                      className={`font-reference flex size-11 flex-col items-center justify-center rounded-full border-2 text-[10px] font-bold transition-all sm:size-13 sm:text-xs ${
+                        isNodeRepaired
+                          ? "border-emerald-400 bg-emerald-950/90 text-emerald-300 shadow-[0_0_18px_rgba(16,185,129,0.55)]"
+                          : "border-red-400 bg-red-950/90 text-red-200 shadow-[0_0_18px_rgba(239,68,68,0.6)]"
+                      } ${
+                        isAdjacent
+                          ? "cursor-pointer hover:scale-110"
+                          : "cursor-default"
+                      }`}
+                    >
+                      {isNodeRepaired ? (
+                        <Check className="size-4 sm:size-5" strokeWidth={3} />
+                      ) : (
+                        <>
+                          <Terminal className="size-3.5 sm:size-4" />
+                          <span className="mt-0.5 leading-none">
+                            {accessPoint.shortLabel.replace("NÓ ", "")}
+                          </span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                );
+              }
+
+              // Terminal Final
+              if (isGoal) {
+                return (
+                  <div
+                    key={key}
+                    className="relative flex items-center justify-center"
+                  >
+                    <button
+                      type="button"
+                      tabIndex={-1}
+                      disabled={!isAdjacent}
+                      onClick={() => onCellClick(position)}
+                      aria-label="Terminal Final"
+                      className={`font-reference flex size-11 flex-col items-center justify-center rounded-full border-2 text-[10px] font-bold transition-all sm:size-13 sm:text-xs ${
+                        firewallUnlocked
+                          ? "border-mission-yellow text-mission-yellow bg-[#332710] shadow-[0_0_20px_rgba(255,227,107,0.55)]"
+                          : "border-mission-yellow/35 text-mission-yellow/45 bg-[#23193b]"
+                      } ${
+                        isAdjacent
+                          ? "cursor-pointer hover:scale-110"
+                          : "cursor-default"
+                      }`}
+                    >
+                      <Cpu className="size-3.5 sm:size-4" />
+                      <span className="mt-0.5 leading-none">FIM</span>
+                    </button>
+                  </div>
+                );
+              }
+
+              // Ponto comum do circuito (ou ponto de início)
               return (
-                <div key={key} className="p-1 sm:p-1.5">
+                <div
+                  key={key}
+                  className="relative flex items-center justify-center"
+                >
                   <button
                     type="button"
                     tabIndex={-1}
                     disabled={!isAdjacent}
                     onClick={() => onCellClick(position)}
                     aria-label={
-                      accessPoint
-                        ? `${accessPoint.shortLabel}: ${accessPoint.name}`
-                        : isFirewall
-                          ? firewallUnlocked
-                            ? "Firewall aberto"
-                            : "Firewall bloqueado"
-                          : isGoal
-                            ? "Terminal Final"
-                            : `Casa coluna ${position.x + 1}, linha ${
-                                position.y + 1
-                              }`
+                      isStart
+                        ? "Ponto inicial"
+                        : `Ponto coluna ${position.x + 1}, linha ${
+                            position.y + 1
+                          }`
                     }
-                    className={`font-reference flex h-full w-full flex-col items-center justify-center gap-0.5 rounded-lg border text-[10px] font-bold transition-all sm:text-xs ${cellStyle} ${
-                      isAdjacent
-                        ? "cursor-pointer ring-1 ring-white/25 hover:scale-[1.04]"
-                        : "cursor-default"
-                    } ${isRobotHere ? "opacity-90" : ""}`}
+                    className={`group flex h-full w-full flex-col items-center justify-center ${
+                      isAdjacent ? "cursor-pointer" : "cursor-default"
+                    }`}
                   >
-                    {accessPoint ? (
-                      <>
-                        {isNodeRepaired ? (
-                          <Check className="size-4" strokeWidth={3} />
-                        ) : (
-                          <Terminal className="size-3.5 sm:size-4" />
-                        )}
-                        <span className="leading-none">
-                          {isNodeRepaired ? "OK" : accessPoint.shortLabel}
-                        </span>
-                      </>
-                    ) : isFirewall ? (
-                      <>
-                        {firewallUnlocked ? (
-                          <LockOpen className="size-4" />
-                        ) : (
-                          <Lock className="size-4" />
-                        )}
-                        <span className="hidden leading-none sm:inline">
-                          {firewallUnlocked ? "LIVRE" : "TRAVA"}
-                        </span>
-                      </>
-                    ) : isGoal ? (
-                      <>
-                        <Cpu className="size-4" />
-                        <span className="leading-none">FIM</span>
-                      </>
-                    ) : isStart ? (
-                      <span className="text-[9px] tracking-wide sm:text-[10px]">
-                        INÍCIO
-                      </span>
-                    ) : (
+                    <span
+                      className={`flex items-center justify-center rounded-full border-2 transition-all ${
+                        isStart
+                          ? "border-highlight-lilac size-7 bg-[#2e1e52] shadow-[0_0_12px_rgba(167,134,255,0.45)] sm:size-8"
+                          : isVisited
+                            ? "border-highlight-lilac bg-primary-violet/45 size-5 shadow-[0_0_12px_rgba(167,134,255,0.55)] sm:size-6"
+                            : "border-highlight-lilac/45 size-5 bg-[#24183d] sm:size-6"
+                      } ${
+                        isAdjacent
+                          ? "group-hover:border-mission-yellow group-hover:scale-125"
+                          : ""
+                      }`}
+                    >
                       <span
                         className={`size-2 rounded-full ${
-                          isVisited ? "bg-highlight-lilac" : "bg-white/25"
+                          isVisited || isStart
+                            ? "bg-highlight-lilac"
+                            : "bg-highlight-lilac/40"
                         }`}
                       />
+                    </span>
+
+                    {isStart && (
+                      <span className="font-reference text-highlight-lilac/90 mt-1 text-[9px] font-bold tracking-wider">
+                        INÍCIO
+                      </span>
                     )}
                   </button>
                 </div>
@@ -264,7 +409,7 @@ function HackBoard({
           >
             <LabRobot
               direction={robot.direction}
-              className="h-4/5 w-4/5 drop-shadow-[0_4px_10px_rgba(0,0,0,0.45)]"
+              className="h-3/4 w-3/4 drop-shadow-[0_4px_10px_rgba(0,0,0,0.55)]"
             />
           </div>
         </div>
@@ -273,26 +418,31 @@ function HackBoard({
       {/* Legenda */}
       <div className="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-2">
         <span className="text-secondary-text flex items-center gap-1.5 text-xs">
-          <span className="bg-primary-violet size-3 rounded-sm" />
+          <span className="bg-primary-violet size-3 rounded-full" />
           LAB
         </span>
 
         <span className="text-secondary-text flex items-center gap-1.5 text-xs">
-          <span className="border-mission-yellow bg-deep-purple size-3 rounded-sm border-2" />
-          Ponto de acesso
+          <span className="size-3 rounded-full border-2 border-red-500 bg-red-500/30" />
+          Nó pendente
+        </span>
+
+        <span className="text-secondary-text flex items-center gap-1.5 text-xs">
+          <span className="size-3 rounded-full border-2 border-emerald-500 bg-emerald-500/30" />
+          Nó solucionado
         </span>
 
         <span className="text-secondary-text flex items-center gap-1.5 text-xs">
           <span
-            className={`size-3 rounded-sm ${
-              firewallUnlocked ? "bg-success-border" : "bg-error-border"
+            className={`h-1.5 w-4 rounded-full ${
+              firewallUnlocked ? "bg-emerald-500" : "bg-amber-400"
             }`}
           />
-          {firewallUnlocked ? "Firewall aberto" : "Firewall"}
+          {firewallUnlocked ? "Ponte abaixada" : "Ponte levantada"}
         </span>
 
         <span className="text-secondary-text flex items-center gap-1.5 text-xs">
-          <span className="bg-mission-yellow size-3 rounded-sm" />
+          <span className="bg-mission-yellow size-3 rounded-full" />
           Terminal final
         </span>
       </div>

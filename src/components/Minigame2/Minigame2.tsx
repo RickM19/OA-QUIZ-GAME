@@ -95,9 +95,9 @@ function Minigame2({ onComplete }: Minigame2Props) {
           </h3>
 
           <p className="text-secondary-text mt-1 text-sm leading-relaxed">
-            Guie o LAB até os 2 pontos de acesso (<strong>NÓ 01</strong> e{" "}
-            <strong>NÓ 02</strong>), complete a linha de código de cada módulo
-            para desativar o firewall e alcance o{" "}
+            Guie o LAB pelas trilhas até os 2 nós vermelhos (
+            <strong>NÓ 01</strong> e <strong>NÓ 02</strong>), complete a linha
+            de código de cada módulo para baixar a ponte e alcance o{" "}
             <strong>Terminal Final</strong>.
           </p>
         </div>

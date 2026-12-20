@@ -75,19 +75,19 @@ export const ACCESS_POINTS: AccessPointChallenge[] = [
 export const INITIAL_MESSAGE: MinigameMessage = {
   title: "Diário do LAB · Invasão de recuperação",
   message:
-    "Chegamos ao núcleo do sistema! Navegue pelo circuito até os 2 pontos de acesso (NÓ 01 e NÓ 02) e repare o código de cada um para desativar o firewall.",
+    "Chegamos ao núcleo do sistema! Percorra as trilhas até os 2 nós vermelhos (NÓ 01 e NÓ 02) e solucione o código de cada um para baixar a ponte de acesso.",
 };
 
 export const FIREWALL_UNLOCKED_MESSAGE: MinigameMessage = {
-  title: "Firewall desativado!",
+  title: "Ponte abaixada!",
   message:
-    "Os 2 pontos de acesso foram reparados e a barreira foi aberta! Agora guie o LAB até o Terminal Final para concluir a recuperação.",
+    "Os 2 nós foram solucionados e a ponte baixou! Agora guie o LAB pela passagem liberada até o Terminal Final para concluir a recuperação.",
 };
 
 export const VICTORY_MESSAGE: MinigameMessage = {
   title: "Núcleo desbloqueado! +100 pontos",
   message:
-    "Incrível! Você percorreu o circuito, reparou os módulos de arrays e repetição e liberou o Terminal Final do sistema.",
+    "Incrível! Você percorreu o circuito, solucionou os módulos de arrays e repetição, baixou a ponte e liberou o Terminal Final do sistema.",
 };
 
 export const MINIGAME2_POINTS = 100;

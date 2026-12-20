@@ -122,7 +122,7 @@ function MovementControls({
                   className={`flex items-center justify-between gap-2 rounded-lg border p-2.5 ${
                     isRepaired
                       ? "border-success-border bg-success-surface"
-                      : "border-light-border bg-white"
+                      : "border-error-border/50 bg-error-surface/60"
                   }`}
                 >
                   <div className="flex items-center gap-2.5">
@@ -133,7 +133,7 @@ function MovementControls({
                       />
                     ) : (
                       <CircleDashed
-                        className="text-primary-violet size-4 shrink-0"
+                        className="text-error-accent size-4 shrink-0"
                         aria-hidden="true"
                       />
                     )}
@@ -153,10 +153,10 @@ function MovementControls({
                     className={`font-reference rounded px-2 py-0.5 text-[11px] font-bold ${
                       isRepaired
                         ? "text-success-accent"
-                        : "bg-soft-yellow text-deep-purple"
+                        : "bg-error-accent/10 text-error-accent"
                     }`}
                   >
-                    {isRepaired ? "Reparado" : "Pendente"}
+                    {isRepaired ? "Solucionado" : "Pendente"}
                   </span>
                 </li>
               );

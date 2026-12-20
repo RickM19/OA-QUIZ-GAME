@@ -95,12 +95,12 @@ function useMinigame2() {
       if (attempt.outcome === "firewall_locked") {
         const remaining = ACCESS_POINTS.length - repairedNodes.length;
         setLabMessage({
-          title: "Firewall ativo!",
-          message: `A barreira de segurança ainda bloqueia a entrada do Terminal Final. Repare ${
+          title: "Ponte levantada!",
+          message: `A ponte para o Terminal Final ainda está levantada. Solucione ${
             remaining === 1
-              ? "o ponto de acesso restante"
-              : `os ${remaining} pontos de acesso`
-          } primeiro.`,
+              ? "o nó vermelho restante"
+              : `os ${remaining} nós vermelhos`
+          } para baixar a passagem.`,
         });
         return;
       }
@@ -117,10 +117,10 @@ function useMinigame2() {
 
       if (attempt.outcome === "repaired_point") {
         setLabMessage({
-          title: "Módulo já restaurado",
+          title: "Nó já solucionado",
           message: firewallUnlocked
-            ? "Este módulo já está funcionando! Siga pelo firewall liberado até o Terminal Final."
-            : "Este módulo já foi reparado! Siga pelo circuito até o outro ponto de acesso.",
+            ? "Este nó já está verde e ativo! Atravesse a ponte abaixada até o Terminal Final."
+            : "Este nó já foi solucionado! Siga pelas trilhas até o outro nó vermelho.",
         });
         return;
       }
@@ -133,9 +133,9 @@ function useMinigame2() {
 
       if (firewallUnlocked) {
         setLabMessage({
-          title: "Caminho livre!",
+          title: "Ponte liberada!",
           message:
-            "Firewall desativado. Avance pela passagem aberta no topo direito até o Terminal Final.",
+            "A ponte de acesso já está abaixada no topo direito. Atravesse para alcançar o Terminal Final.",
         });
       }
     },

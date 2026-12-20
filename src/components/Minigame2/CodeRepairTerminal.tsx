@@ -252,8 +252,8 @@ function CodeRepairTerminal({
                 >
                   {validation.isValid
                     ? firewallUnlocked
-                      ? "Módulo reparado · Firewall desativado!"
-                      : "Módulo reparado com sucesso!"
+                      ? "Nó solucionado · Ponte abaixada!"
+                      : "Nó solucionado com sucesso!"
                     : "O código ainda não gerou a saída esperada"}
                 </p>
 
