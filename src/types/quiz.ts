@@ -1,5 +1,6 @@
 export type GameState = "start" | "playing" | "end";
 
+export type AnswerStatus = "idle" | "correct" | "incorrect";
 export type ChallengeType = "multiple-choice" | "minigame";
 
 export type OptionLetter = "A" | "B" | "C" | "D";
