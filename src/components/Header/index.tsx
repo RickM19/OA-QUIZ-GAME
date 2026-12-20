@@ -20,7 +20,7 @@ export default function Header({ children }: HeaderProps) {
 
           <div className="flex flex-col whitespace-nowrap">
             <span className="font-display text-deep-purple text-lg leading-6 font-bold">
-              Lógica Lab.
+              ALquiz.
             </span>
 
             <span className="font-reference text-secondary-text text-xs leading-4 font-semibold tracking-wide">

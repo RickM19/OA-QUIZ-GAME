@@ -2,6 +2,7 @@ import { useState } from "react";
 import Header from "../Header";
 import MissionBanner from "../UI/MissionBanner";
 import QuestionCard from "../QuestionCard";
+import LAB from "../../assets/LAB.svg";
 import type { QuestionAnswerResult, QuizQuestion } from "../../types/quiz";
 
 interface GameScreenProps {
@@ -51,7 +52,7 @@ function GameScreen({ questions, onFinish }: GameScreenProps) {
 
       <main className="mx-auto flex max-w-7xl flex-col gap-6 px-6 py-6">
         <MissionBanner
-          identifier="LAB_05 / RECUPERAÇÃO"
+          identifier="LAB / RECUPERAÇÃO"
           status="ACESSO BLOQUEADO"
           labelledBy="game-mission-title"
         >
@@ -83,12 +84,16 @@ function GameScreen({ questions, onFinish }: GameScreenProps) {
               </p>
             </div>
 
-            <div className="flex justify-center md:justify-end">
-              <img
-                src="/robot-lab.png"
-                alt=""
+            <div className="relative isolate flex justify-center md:justify-end">
+              <div
                 aria-hidden="true"
-                className="h-auto w-full max-w-64 object-contain"
+                className="bg-primary-violet/40 absolute top-1/2 left-1/2 -z-10 size-56 -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl"
+              />
+
+              <img
+                src={LAB}
+                alt="Foto do Assistente LAB"
+                className="relative h-auto w-full max-w-80 object-contain"
               />
             </div>
           </div>
