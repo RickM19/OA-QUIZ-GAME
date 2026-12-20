@@ -2,6 +2,7 @@ import { useState } from "react";
 import Header from "../Header";
 import MissionBanner from "../UI/MissionBanner";
 import QuestionCard from "../QuestionCard";
+import Minigame1 from "../Minigame1/Minigame1";
 import LAB from "../../assets/LAB.svg";
 import type { QuestionAnswerResult, QuizQuestion } from "../../types/quiz";
 
@@ -9,44 +10,66 @@ interface GameScreenProps {
   questions: QuizQuestion[];
   onFinish: (score: number) => void;
 }
+type GameStage = "quiz" | "minigame";
 
 const ACCESS_GOAL = 700;
 const MAX_SCORE = 1000;
+const TOTAL_CHALLENGES = 10;
+
+const FIRST_MINIGAME = 4;
+const SECOND_MINIGAME = 9;
 
 function GameScreen({ questions, onFinish }: GameScreenProps) {
   const [currentQuestion, setCurrentQuestion] = useState(0);
+  const [stage, setStage] = useState<GameStage>("quiz");
   const [score, setScore] = useState(0);
 
-  const totalQuestions = questions.length;
-  const question = questions[currentQuestion];
+  // currentQuestion representa a posição no fluxo de desafios.
+  const questionIndex =
+    currentQuestion > FIRST_MINIGAME ? currentQuestion - 1 : currentQuestion;
+
+  const question = questions[questionIndex];
 
   const questionNumber = currentQuestion + 1;
   const progress = (score / MAX_SCORE) * 100;
-  const isLastQuestion = questionNumber === totalQuestions;
+
+  const isFirstMinigame = currentQuestion === FIRST_MINIGAME;
+  const isSecondMinigame = currentQuestion === SECOND_MINIGAME;
 
   function handleAnswerConfirmed(result: QuestionAnswerResult) {
     setScore((previousScore) => previousScore + result.earnedPoints);
   }
 
   function handleNextQuestion() {
-    if (isLastQuestion) {
-      onFinish(score);
+    if (currentQuestion === FIRST_MINIGAME - 1) {
+      setCurrentQuestion(FIRST_MINIGAME);
+      setStage("minigame");
       return;
     }
 
     setCurrentQuestion((previousQuestion) => previousQuestion + 1);
   }
 
-  if (!question) {
-    return null;
+  function handleMinigameComplete(earnedPoints: number) {
+    setScore((previousScore) => previousScore + earnedPoints);
+
+    if (isFirstMinigame) {
+      setCurrentQuestion(FIRST_MINIGAME + 1);
+      setStage("quiz");
+      return;
+    }
+
+    if (isSecondMinigame) {
+      onFinish(score + earnedPoints);
+    }
   }
 
   return (
     <>
       <Header>
         <span className="border-light-border font-reference text-primary-violet rounded-lg border px-4 py-2.5 text-sm font-semibold">
-          QUIZ {String(questionNumber).padStart(2, "0")} /{" "}
-          {String(totalQuestions).padStart(2, "0")}
+          DESAFIO {String(questionNumber).padStart(2, "0")} /{" "}
+          {String(TOTAL_CHALLENGES).padStart(2, "0")}
         </span>
       </Header>
 
@@ -76,8 +99,7 @@ function GameScreen({ questions, onFinish }: GameScreenProps) {
               </p>
 
               <p className="font-reference mt-3 text-sm text-white/90">
-                {totalQuestions} desafios · 100 pontos por acerto · Meta de
-                acesso:{" "}
+                {TOTAL_CHALLENGES} desafios · Meta de acesso:{" "}
                 <span className="text-mission-yellow font-semibold">
                   {ACCESS_GOAL} pontos
                 </span>
@@ -101,15 +123,23 @@ function GameScreen({ questions, onFinish }: GameScreenProps) {
 
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
           <div className="min-w-0 lg:col-span-2">
-            <QuestionCard
-              key={question.id}
-              question={question}
-              questionNumber={questionNumber}
-              totalQuestions={totalQuestions}
-              isLastQuestion={isLastQuestion}
-              onAnswerConfirmed={handleAnswerConfirmed}
-              onNext={handleNextQuestion}
-            />
+            {stage === "minigame" && isFirstMinigame ? (
+              <Minigame1 onComplete={handleMinigameComplete} />
+            ) : stage === "minigame" && isSecondMinigame ? (
+              <div>
+                {/* Segundo minigame será implementado posteriormente. */}
+              </div>
+            ) : question ? (
+              <QuestionCard
+                key={question.id}
+                question={question}
+                questionNumber={questionNumber}
+                totalQuestions={TOTAL_CHALLENGES}
+                isLastQuestion={false}
+                onAnswerConfirmed={handleAnswerConfirmed}
+                onNext={handleNextQuestion}
+              />
+            ) : null}
           </div>
 
           <aside className="flex flex-col gap-4">
@@ -178,19 +208,19 @@ function GameScreen({ questions, onFinish }: GameScreenProps) {
 
               <p className="text-secondary-text mt-3 text-sm">
                 Desafio {String(questionNumber).padStart(2, "0")} de{" "}
-                {totalQuestions}
+                {TOTAL_CHALLENGES}
               </p>
 
               <ol
                 aria-label="Progresso dos desafios"
                 className="mt-3 flex flex-wrap gap-1"
               >
-                {questions.map((item, index) => {
+                {Array.from({ length: TOTAL_CHALLENGES }, (_, index) => {
                   const isCompleted = index < currentQuestion;
                   const isCurrent = index === currentQuestion;
 
                   return (
-                    <li key={item.id}>
+                    <li key={index}>
                       <span
                         aria-current={isCurrent ? "step" : undefined}
                         aria-label={`Desafio ${index + 1}${
