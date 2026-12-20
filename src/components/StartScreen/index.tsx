@@ -32,7 +32,7 @@ export default function StartScreen({ onStart }: StartScreenProps) {
     <div className="bg-quiz-background min-h-screen">
       <Header>
         <span className="font-reference text-primary-violet bg-lavender rounded-md px-2 py-1 text-sm font-semibold tracking-wide">
-          BRIEFING DA MISSÃO
+          INSTRUÇÕES DA MISSÃO
         </span>
       </Header>
 
